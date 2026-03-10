@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Neemuch — City Super App</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #101828;
+      --muted: #667085;
+      --brand: #0f9d8a;
+      --brand-dark: #0b7a6c;
+      --accent: #ffb020;
+      --danger: #ef4444;
+      --radius: 16px;
+      --shadow: 0 8px 20px rgba(16, 24, 40, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #e7f7f4 0, var(--bg) 260px);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 84px;
+    }
+    .hero {
+      background: linear-gradient(120deg, #0f9d8a, #19b39c);
+      color: #fff;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .hero-title { font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 800; }
+    .pill { background: rgba(255,255,255,.2); padding: 6px 12px; border-radius: 999px; font-size: .82rem; }
+
+    .search {
+      background: #fff;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      color: var(--muted);
+    }
+    .search input {
+      border: 0;
+      outline: 0;
+      width: 100%;
+      font-size: 1rem;
+      background: transparent;
+      color: #111;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .chip {
+      border: 1px solid rgba(255,255,255,.35);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: .82rem;
+      cursor: pointer;
+    }
+
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap: 10px; }
+    .quick {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .quick:hover { transform: translateY(-2px); }
+    .quick .icon { font-size: 1.4rem; }
+    .quick div:last-child { margin-top: 6px; font-size: .88rem; color: #1f2937; }
+
+    section {
+      margin-top: 16px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+    section h2 {
+      margin: 2px 0 12px;
+      font-size: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .hint { color: var(--muted); font-size: .85rem; font-weight: 500; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 12px; }
+    .card {
+      border: 1px solid #e8ecf2;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .cover {
+      height: 110px;
+      background: linear-gradient(135deg,#cae9ff,#ffe7ba);
+      display: flex;
+      align-items: end;
+      padding: 8px;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .body { padding: 10px; }
+    .meta { color: var(--muted); font-size: .86rem; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+
+    button, .btn {
+      border: 0;
+      background: var(--brand);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn.secondary { background: #e6f6f4; color: #0a6f62; }
+    .btn.warn { background: #fff1f1; color: #b42318; }
+
+    .map {
+      position: relative;
+      border: 1px solid #d8e1ea;
+      background:
+        radial-gradient(circle at 15% 30%, #c9e8c7 0 20%, transparent 20%),
+        radial-gradient(circle at 83% 20%, #cae9ff 0 18%, transparent 18%),
+        radial-gradient(circle at 64% 78%, #c9e8c7 0 18%, transparent 18%),
+        linear-gradient(120deg, #eef4ff, #f8fafc);
+      border-radius: 14px;
+      height: 320px;
+      overflow: hidden;
+    }
+    .road { position:absolute; background:#e4c280; opacity:.8; border-radius:8px; }
+    .r1 { left:20px; top:140px; width:280px; height:9px; transform:rotate(-8deg); }
+    .r2 { left:260px; top:40px; width:11px; height:260px; transform:rotate(12deg); }
+    .r3 { left:90px; top:28px; width:12px; height:280px; transform:rotate(-15deg); }
+    .river { position:absolute; right:20px; top:-20px; width:110px; height:360px; background:#b9e3ff; transform:rotate(9deg); border-radius:40px; opacity:.7; }
+    .marker {
+      position:absolute;
+      width:16px; height:16px;
+      border-radius:50%;
+      border:3px solid #fff;
+      box-shadow:0 2px 8px rgba(0,0,0,.25);
+      cursor:pointer;
+      transform: translate(-50%, -50%);
+    }
+    #mapInfo {
+      margin-top: 10px;
+      border: 1px dashed #d0d9e5;
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 56px;
+      background: #f8fbff;
+    }
+
+    .forum-compose textarea,
+    input[type="text"],
+    input[type="datetime-local"],
+    select {
+      width: 100%;
+      border: 1px solid #d0d5dd;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: .95rem;
+      margin-bottom: 8px;
+    }
+    .forum-post { border: 1px solid #e7ecf2; border-radius: 12px; padding: 10px; margin-top: 8px; }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%; transform: translateX(-50%);
+      bottom: 8px;
+      width: min(1080px, calc(100% - 16px));
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      overflow: hidden;
+      z-index: 20;
+    }
+    .bottom-nav button {
+      background: transparent;
+      color: #344054;
+      border-radius: 0;
+      padding: 10px 6px;
+      border-right: 1px solid #f1f3f7;
+      font-size: .85rem;
+    }
+    .bottom-nav button:last-child { border-right: 0; }
+    .bottom-nav .active { background: #ecfdf9; color: #0b7a6c; }
+
+    .hidden { display: none; }
+    .tag { background: #eef2ff; color: #3730a3; font-size:.78rem; border-radius:999px; padding:3px 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-title">My Neemuch</div>
+          <div class="hint" style="color:#ddf8f3">Smart city super-app for residents, tourists & businesses</div>
+        </div>
+        <div class="pill" id="todayWeather">☀️ 31°C Neemuch</div>
+      </div>
+      <div class="search">
+        🔍
+        <input id="globalSearch" placeholder="Search places, events, market, services, jobs..." />
+      </div>
+      <div class="chips" id="suggestedChips"></div>
+    </header>
+
+    <section id="dashboardSection" data-tab="home">
+      <h2>Home Dashboard <span class="hint">Highlights + quick access</span></h2>
+      <div class="grid-5" id="quickActions"></div>
+      <div class="split" style="margin-top:12px">
+        <div>
+          <h3>Featured Attractions</h3>
+          <div class="cards" id="attractionCards"></div>
+        </div>
+        <div>
+          <h3>Latest Local News</h3>
+          <div id="newsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-tab="explore" class="hidden">
+      <h2>City Explore <span class="hint">Places + ratings + nearby</span></h2>
+      <div class="row">
+        <select id="exploreCategory"></select>
+        <button onclick="renderExplore()">Apply Filter</button>
+      </div>
+      <div class="cards" id="exploreCards"></div>
+    </section>
+
+    <section data-tab="explore" class="hidden">
+      <h2>Interactive City Map <span class="hint">Tap marker for details</span></h2>
+      <div class="map" id="mapArea">
+        <div class="road r1"></div><div class="road r2"></div><div class="road r3"></div><div class="river"></div>
+      </div>
+      <div id="mapInfo">Tap a marker to see details and directions.</div>
+    </section>
+
+    <section data-tab="events" class="hidden">
+      <h2>Local Events & Festivals <span class="hint">Card listing + registration</span></h2>
+      <div class="cards" id="eventCards"></div>
+      <h3 style="margin-top:14px">Event Reminder</h3>
+      <div class="row">
+        <select id="reminderEvent"></select>
+        <input id="reminderTime" type="datetime-local" />
+        <button onclick="setReminder()">Set Reminder</button>
+      </div>
+      <div id="reminderResult" class="hint"></div>
+    </section>
+
+    <section data-tab="community" class="hidden">
+      <h2>Community Forum <span class="hint">Post problems, lost & found, announcements</span></h2>
+      <div class="forum-compose">
+        <select id="postType">
+          <option>Local problems</option>
+          <option>Lost & found</option>
+          <option>Public announcements</option>
+          <option>City discussions</option>
+        </select>
+        <textarea id="postText" rows="3" placeholder="Write your update..."></textarea>
+        <button onclick="createPost()">Create Post</button>
+      </div>
+      <div id="forumFeed"></div>
+    </section>
+
+    <section data-tab="profile" class="hidden">
+      <h2>User Profile <span class="hint">Auth + saved + registrations</span></h2>
+      <div class="split">
+        <div>
+          <h3>Login / Signup (Demo)</h3>
+          <input id="profileName" type="text" placeholder="Enter your name" />
+          <input id="profilePhone" type="text" placeholder="Phone number" />
+          <button onclick="saveProfile()">Save Profile</button>
+          <div id="profileStatus" class="hint" style="margin-top:6px"></div>
+        </div>
+        <div>
+          <h3>Saved & Activity</h3>
+          <div id="savedPlaces"></div>
+          <div id="registeredEvents" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-tab="home" id="marketSection">
+      <h2>Local Marketplace <span class="hint">Shops, ratings, offers</span></h2>
+      <div class="cards" id="marketCards"></div>
+    </section>
+
+    <section data-tab="home" id="servicesSection">
+      <h2>Local Services Directory <span class="hint">Call + book services</span></h2>
+      <div class="cards" id="serviceCards"></div>
+    </section>
+
+    <section data-tab="home" id="guideSection">
+      <h2>Tourist Guide Mode <span class="hint">Curated travel plans</span></h2>
+      <div class="cards" id="guideCards"></div>
+    </section>
+
+    <section data-tab="home" id="emergencySection">
+      <h2>Emergency Services <span class="hint">One-tap quick actions</span></h2>
+      <div class="row" style="gap:10px">
+        <a class="btn warn" href="tel:100">🚓 Police</a>
+        <a class="btn warn" href="tel:108">🚑 Ambulance</a>
+        <a class="btn warn" href="tel:101">🚒 Fire</a>
+        <a class="btn warn" href="tel:+919999999999">🏥 Hospital Desk</a>
+      </div>
+    </section>
+
+    <section data-tab="home" id="jobsSection">
+      <h2>Local Job Board <span class="hint">Apply directly in-app</span></h2>
+      <div class="cards" id="jobCards"></div>
+    </section>
+
+    <section data-tab="home" id="newsSection">
+      <h2>Local News <span class="hint">City, Govt, road, weather</span></h2>
+      <div id="newsExtended"></div>
+    </section>
+
+    <section data-tab="home">
+      <h2>Backend + API + DB Snapshot <span class="hint">Production architecture</span></h2>
+      <div class="split">
+        <div>
+          <strong>Core APIs</strong>
+          <ul>
+            <li><code>GET /api/v1/places</code>, <code>GET /api/v1/events</code></li>
+            <li><code>POST /api/v1/events/:id/register</code></li>
+            <li><code>GET /api/v1/services/providers</code>, <code>POST /api/v1/services/bookings</code></li>
+            <li><code>GET /api/v1/community/posts</code>, <code>POST /api/v1/community/posts</code></li>
+            <li><code>GET /api/v1/jobs</code>, <code>POST /api/v1/jobs/:id/apply</code></li>
+          </ul>
+        </div>
+        <div>
+          <strong>DB Entities</strong>
+          <ul>
+            <li>users, places, place_images, events, event_registrations</li>
+            <li>businesses, service_bookings, news_articles</li>
+            <li>community_posts, community_comments, community_likes</li>
+            <li>jobs, job_applications, emergency_contacts, user_saved_places</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="active" data-tab="home">🏠 Home</button>
+    <button data-tab="explore">🧭 Explore</button>
+    <button data-tab="events">🎉 Events</button>
+    <button data-tab="community">💬 Community</button>
+    <button data-tab="profile">👤 Profile</button>
+  </nav>
+
+  <script>
+    const state = {
+      profile: JSON.parse(localStorage.getItem('profile') || '{"name":"","phone":""}'),
+      savedPlaces: JSON.parse(localStorage.getItem('savedPlaces') || '[]'),
+      registeredEvents: JSON.parse(localStorage.getItem('registeredEvents') || '[]'),
+      posts: JSON.parse(localStorage.getItem('posts') || '[]'),
+    };
+
+    const categories = ['All','Tourist attractions','Temples','Parks','Historical places','Markets','Restaurants','Cafes','Shopping areas'];
+    const places = [
+      {id:'p1',name:'Gandhi Sagar Dam',cat:'Tourist attractions',rating:4.6,desc:'Scenic dam and sunset viewpoint.',near:'Sitamata route',x:63,y:58},
+      {id:'p2',name:'Sukhanand Dham',cat:'Temples',rating:4.7,desc:'Peaceful temple destination.',near:'Neemuch city',x:22,y:36},
+      {id:'p3',name:'Neemuch Fort Area',cat:'Historical places',rating:4.3,desc:'Heritage architecture and stories.',near:'Clock Tower',x:44,y:44},
+      {id:'p4',name:'Local Central Market',cat:'Markets',rating:4.2,desc:'Traditional market with local products.',near:'Main bazaar',x:74,y:28},
+      {id:'p5',name:'City Park Neemuch',cat:'Parks',rating:4.1,desc:'Family-friendly green zone.',near:'Bus stand',x:35,y:67},
+      {id:'p6',name:'Neemuch Food Street',cat:'Restaurants',rating:4.5,desc:'Popular food lane with local dishes.',near:'Vijay talkies',x:56,y:24},
+      {id:'p7',name:'Brew Neemuch Cafe',cat:'Cafes',rating:4.0,desc:'Coffee, snacks, and co-work ambience.',near:'College road',x:18,y:70},
+      {id:'p8',name:'Shopping Arcade',cat:'Shopping areas',rating:4.4,desc:'Fashion, electronics and lifestyle stores.',near:'City center',x:82,y:67}
+    ];
+
+    const events = [
+      {id:'e1',title:'Mahashivratri Festival',date:'2026-03-15',venue:'Major Temples',type:'Religious festival'},
+      {id:'e2',title:'Neemuch Cultural Fair',date:'2026-04-04',venue:'City Ground',type:'Cultural event'},
+      {id:'e3',title:'College Innovation Day',date:'2026-05-01',venue:'Govt College',type:'School/college program'},
+      {id:'e4',title:'Monsoon Street Celebration',date:'2026-07-20',venue:'Central Market',type:'City celebration'}
+    ];
+
+    const businesses = [
+      {name:'Neemuch Grocery Hub',cat:'Grocery',offer:'10% off weekend combo',rating:4.3,phone:'+919100000001'},
+      {name:'Shree Electronics',cat:'Electronics',offer:'Free installation on AC',rating:4.4,phone:'+919100000002'},
+      {name:'Raj Clothing House',cat:'Clothing',offer:'Buy 2 Get 1',rating:4.1,phone:'+919100000003'},
+      {name:'Fresh Bite Kitchen',cat:'Food',offer:'Flat ₹60 OFF',rating:4.5,phone:'+919100000004'}
+    ];
+
+    const services = [
+      {name:'Ravi Electrician',cat:'Electricians',rating:4.7,phone:'+919200000001'},
+      {name:'Amit Plumber',cat:'Plumbers',rating:4.6,phone:'+919200000002'},
+      {name:'City Cab Neemuch',cat:'Auto / Taxi',rating:4.2,phone:'+919200000003'},
+      {name:'Scholar Tutors',cat:'Tutors',rating:4.8,phone:'+919200000004'}
+    ];
+
+    const guides = [
+      {name:'1 Day Neemuch Tour',steps:'Dam → Fort → Local Market → Food Street'},
+      {name:'Temple Tour',steps:'Sukhanand Dham + 4 famous mandirs'},
+      {name:'Food Tour',steps:'Poha breakfast + street chaat + thali dinner'},
+      {name:'Weekend Plan',steps:'Nature + culture + shopping mix'}
+    ];
+
+    const jobs = [
+      {id:'j1',title:'Shop Assistant',company:'Neemuch Grocery Hub',salary:'₹10,000 - ₹14,000'},
+      {id:'j2',title:'Delivery Boy',company:'Fresh Bite Kitchen',salary:'₹12,000 + incentives'},
+      {id:'j3',title:'Teacher',company:'Bright Coaching',salary:'₹18,000 - ₹28,000'},
+      {id:'j4',title:'Driver',company:'City Cab Neemuch',salary:'₹15,000 - ₹22,000'}
+    ];
+
+    const news = [
+      {title:'Road update: City bypass repair starts Monday',cat:'Road updates'},
+      {title:'District admin announces summer water schedule',cat:'Government announcements'},
+      {title:'Neemuch cultural week registrations open',cat:'City news'},
+      {title:'Heat alert issued for next 3 days',cat:'Weather alerts'}
+    ];
+
+    function saveLocal() {
+      localStorage.setItem('profile', JSON.stringify(state.profile));
+      localStorage.setItem('savedPlaces', JSON.stringify(state.savedPlaces));
+      localStorage.setItem('registeredEvents', JSON.stringify(state.registeredEvents));
+      localStorage.setItem('posts', JSON.stringify(state.posts));
+    }
+
+    function ui(tag, cls, text='') {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text) el.textContent = text;
+      return el;
+    }
+
+    function renderQuickActions() {
+      const quick = [
+        ['🍜','Food & Drink','explore'],['📍','Attractions','explore'],['🎊','Events','events'],['🛍️','Shopping','home'],['🧰','Services','home']
+      ];
+      const wrap = document.getElementById('quickActions');
+      wrap.innerHTML = '';
+      quick.forEach(([icon,label,tab]) => {
+        const box = ui('div','quick');
+        box.innerHTML = `<div class="icon">${icon}</div><div>${label}</div>`;
+        box.onclick = () => activateTab(tab);
+        wrap.appendChild(box);
+      });
+    }
+
+    function renderAttractions() {
+      const wrap = document.getElementById('attractionCards');
+      wrap.innerHTML = '';
+      places.slice(0,3).forEach(p => {
+        const card = ui('div','card');
+        card.innerHTML = `<div class="cover">${p.name}</div><div class="body"><div class="meta">⭐ ${p.rating} • ${p.cat}</div><p>${p.desc}</p><div class="row"><button onclick="savePlace('${p.id}')">Save</button><button class="btn secondary" onclick="focusMap('${p.id}')">Map</button></div></div>`;
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderExplore() {
+      const wrap = document.getElementById('exploreCards');
+      const cat = document.getElementById('exploreCategory').value;
+      wrap.innerHTML = '';
+      const filtered = places.filter(p => cat === 'All' || p.cat === cat);
+      filtered.forEach(p => {
+        const card = ui('div','card');
+        card.innerHTML = `<div class="cover">${p.name}</div><div class="body"><div class="row"><span class="tag">${p.cat}</span><span class="meta">⭐ ${p.rating}</span></div><p>${p.desc}</p><div class="meta">Nearby: ${p.near}</div><div class="row"><button onclick="savePlace('${p.id}')">Save</button><button class="btn secondary" onclick="focusMap('${p.id}')">Directions</button></div></div>`;
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderMap() {
+      const map = document.getElementById('mapArea');
+      map.querySelectorAll('.marker').forEach(m => m.remove());
+      places.forEach(p => {
+        const m = ui('div','marker');
+        const colors = {
+          'Tourist attractions':'#2563eb','Temples':'#f97316','Parks':'#22c55e','Historical places':'#7c3aed','Markets':'#ef4444','Restaurants':'#14b8a6','Cafes':'#0ea5e9','Shopping areas':'#f59e0b'
+        };
+        m.style.background = colors[p.cat] || '#334155';
+        m.style.left = p.x + '%';
+        m.style.top = p.y + '%';
+        m.title = p.name;
+        m.onclick = () => {
+          document.getElementById('mapInfo').innerHTML = `<strong>${p.name}</strong><br><span class="meta">${p.cat} • ⭐ ${p.rating}</span><br>${p.desc}<div class="row"><button onclick="savePlace('${p.id}')">Save</button><a class="btn secondary" href="https://maps.google.com/?q=${encodeURIComponent(p.name + ', Neemuch')}" target="_blank">Open Directions</a></div>`;
+        };
+        map.appendChild(m);
+      });
+    }
+
+    function focusMap(placeId) {
+      activateTab('explore');
+      const place = places.find(p => p.id === placeId);
+      if (!place) return;
+      document.getElementById('mapInfo').innerHTML = `<strong>${place.name}</strong><br><span class="meta">${place.cat} • ⭐ ${place.rating}</span><br>${place.desc}`;
+      window.scrollTo({ top: document.querySelector('[data-tab="explore"]').offsetTop - 72, behavior: 'smooth' });
+    }
+
+    function renderEvents() {
+      const wrap = document.getElementById('eventCards');
+      const sel = document.getElementById('reminderEvent');
+      wrap.innerHTML = '';
+      sel.innerHTML = '';
+      events.forEach(e => {
+        const card = ui('div','card');
+        card.innerHTML = `<div class="cover">${e.title}</div><div class="body"><div class="meta">${e.type}</div><p><strong>${e.date}</strong> • ${e.venue}</p><div class="row"><button onclick="registerEvent('${e.id}')">Register</button></div></div>`;
+        wrap.appendChild(card);
+        const op = ui('option','',`${e.title} (${e.date})`);
+        op.value = e.id;
+        sel.appendChild(op);
+      });
+    }
+
+    function registerEvent(id) {
+      if (!state.registeredEvents.includes(id)) state.registeredEvents.push(id);
+      saveLocal();
+      renderProfile();
+      alert('Event registration successful ✅');
+    }
+
+    function setReminder() {
+      const eventId = document.getElementById('reminderEvent').value;
+      const time = document.getElementById('reminderTime').value;
+      const event = events.find(e => e.id === eventId);
+      document.getElementById('reminderResult').textContent = event && time
+        ? `Reminder set for ${event.title} at ${new Date(time).toLocaleString()}`
+        : 'Please select event and time.';
+    }
+
+    function renderMarket() {
+      const wrap = document.getElementById('marketCards');
+      wrap.innerHTML = '';
+      businesses.forEach(b => {
+        const card = ui('div','card');
+        card.innerHTML = `<div class="cover">${b.name}</div><div class="body"><div class="meta">${b.cat} • ⭐ ${b.rating}</div><p>Offer: <strong>${b.offer}</strong></p><div class="row"><a class="btn secondary" href="tel:${b.phone}">Call</a><button onclick="alert('Review submitted (demo)')">Rate</button></div></div>`;
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderServices() {
+      const wrap = document.getElementById('serviceCards');
+      wrap.innerHTML = '';
+      services.forEach(s => {
+        const card = ui('div','card');
+        card.innerHTML = `<div class="cover">${s.name}</div><div class="body"><div class="meta">${s.cat} • ⭐ ${s.rating}</div><div class="row"><a class="btn secondary" href="tel:${s.phone}">Call</a><button onclick="alert('Booking placed with ${s.name} ✅')">Book Service</button></div></div>`;
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderForum() {
+      const feed = document.getElementById('forumFeed');
+      feed.innerHTML = '';
+      const posts = [...state.posts].reverse();
+      if (!posts.length) {
+        feed.innerHTML = '<div class="hint" style="margin-top:8px">No posts yet. Create the first update for Neemuch.</div>';
+        return;
+      }
+      posts.forEach((p, i) => {
+        const post = ui('div','forum-post');
+        post.innerHTML = `<div class="meta">${p.type} • ${new Date(p.ts).toLocaleString()} • <span class="tag">${p.status}</span></div><p>${p.text}</p><div class="row"><button onclick="reactPost(${i},'like')">👍 Like (${p.likes||0})</button><button class="btn secondary" onclick="reactPost(${i},'comment')">💬 Comment</button><button class="btn warn" onclick="reactPost(${i},'report')">🚩 Report</button></div>`;
+        feed.appendChild(post);
+      });
+    }
+
+    function createPost() {
+      const type = document.getElementById('postType').value;
+      const text = document.getElementById('postText').value.trim();
+      if (!text) return alert('Please write something.');
+      state.posts.push({ type, text, ts: Date.now(), status: 'Approved', likes: 0 });
+      document.getElementById('postText').value = '';
+      saveLocal();
+      renderForum();
+    }
+
+    function reactPost(indexFromReverse, action) {
+      const realIndex = state.posts.length - 1 - indexFromReverse;
+      if (realIndex < 0) return;
+      const post = state.posts[realIndex];
+      if (action === 'like') post.likes = (post.likes || 0) + 1;
+      if (action === 'report') post.status = 'Flagged';
+      if (action === 'comment') alert('Comment feature preview enabled (backend-ready).');
+      saveLocal();
+      renderForum();
+    }
+
+    function renderNews() {
+      const list = document.getElementById('newsList');
+      const extended = document.getElementById('newsExtended');
+      list.innerHTML = '';
+      extended.innerHTML = '';
+      news.forEach(n => {
+        const a = ui('div','forum-post');
+        a.innerHTML = `<strong>${n.title}</strong><div class="meta">${n.cat}</div>`;
+        const b = a.cloneNode(true);
+        list.appendChild(a); extended.appendChild(b);
+      });
+    }
+
+    function renderGuides() {
+      const wrap = document.getElementById('guideCards');
+      wrap.innerHTML = '';
+      guides.forEach(g => {
+        const card = ui('div','card');
+        card.innerHTML = `<div class="cover">${g.name}</div><div class="body"><p>${g.steps}</p><div class="row"><button onclick="alert('Guide started: ${g.name}')">Start Guide</button></div></div>`;
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderJobs() {
+      const wrap = document.getElementById('jobCards');
+      wrap.innerHTML = '';
+      jobs.forEach(j => {
+        const card = ui('div','card');
+        card.innerHTML = `<div class="cover">${j.title}</div><div class="body"><div class="meta">${j.company}</div><p>${j.salary}</p><div class="row"><button onclick="applyJob('${j.id}')">Apply Now</button></div></div>`;
+        wrap.appendChild(card);
+      });
+    }
+
+    function applyJob(jobId) {
+      const job = jobs.find(j => j.id === jobId);
+      alert(`Applied successfully for ${job.title} ✅`);
+    }
+
+    function savePlace(id) {
+      if (!state.savedPlaces.includes(id)) state.savedPlaces.push(id);
+      saveLocal();
+      renderProfile();
+      alert('Place saved to favorites ⭐');
+    }
+
+    function saveProfile() {
+      state.profile.name = document.getElementById('profileName').value.trim();
+      state.profile.phone = document.getElementById('profilePhone').value.trim();
+      saveLocal();
+      renderProfile();
+      document.getElementById('profileStatus').textContent = 'Profile updated successfully.';
+    }
+
+    function renderProfile() {
+      document.getElementById('profileName').value = state.profile.name || '';
+      document.getElementById('profilePhone').value = state.profile.phone || '';
+      const saved = state.savedPlaces.map(id => places.find(p => p.id === id)?.name).filter(Boolean);
+      document.getElementById('savedPlaces').innerHTML = `<strong>Saved Places:</strong><br>${saved.length ? saved.join(', ') : '<span class="hint">None yet</span>'}`;
+      const reg = state.registeredEvents.map(id => events.find(e => e.id === id)?.title).filter(Boolean);
+      document.getElementById('registeredEvents').innerHTML = `<strong>Event Registrations:</strong><br>${reg.length ? reg.join(', ') : '<span class="hint">None yet</span>'}`;
+    }
+
+    function initSearch() {
+      const chips = ['Gandhi Sagar Dam', 'Temple tour', 'Electrician', 'Jobs', 'Emergency'];
+      const chipWrap = document.getElementById('suggestedChips');
+      chips.forEach(c => {
+        const b = ui('button','chip',c);
+        b.onclick = () => {
+          document.getElementById('globalSearch').value = c;
+          runSearch(c);
+        };
+        chipWrap.appendChild(b);
+      });
+      document.getElementById('globalSearch').addEventListener('input', e => runSearch(e.target.value));
+      document.getElementById('globalSearch').addEventListener('keydown', e => {
+        if (e.key === 'Enter') runSearch(e.target.value);
+      });
+    }
+
+    function runSearch(term) {
+      const t = term.trim().toLowerCase();
+      if (!t) return;
+      const place = places.find(p => p.name.toLowerCase().includes(t) || p.cat.toLowerCase().includes(t));
+      if (place) {
+        activateTab('explore');
+        document.getElementById('mapInfo').innerHTML = `<strong>${place.name}</strong><br>${place.desc}`;
+        return;
+      }
+      if (t.includes('event')) return activateTab('events');
+      if (t.includes('community') || t.includes('problem')) return activateTab('community');
+      if (t.includes('profile') || t.includes('login')) return activateTab('profile');
+    }
+
+    function activateTab(tab) {
+      document.querySelectorAll('#bottomNav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('section[data-tab]').forEach(section => {
+        section.classList.toggle('hidden', section.dataset.tab !== tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStaticSections() {
+      const catSelect = document.getElementById('exploreCategory');
+      categories.forEach(c => {
+        const op = ui('option','',c);
+        catSelect.appendChild(op);
+      });
+    }
+
+    document.querySelectorAll('#bottomNav button').forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    });
+
+    function boot() {
+      renderStaticSections();
+      renderQuickActions();
+      renderAttractions();
+      renderExplore();
+      renderMap();
+      renderEvents();
+      renderMarket();
+      renderServices();
+      renderForum();
+      renderNews();
+      renderGuides();
+      renderJobs();
+      renderProfile();
+      initSearch();
+    }
+
+    boot();
+  </script>
+</body>
+</html>
